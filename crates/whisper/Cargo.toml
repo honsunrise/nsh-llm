@@ -1,0 +1,55 @@
+[package]
+name = "nsh-whisper"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+description = "Offline speech transcription via whisper-rs and pure-Rust audio decoding/resampling for nsh-llm"
+license = "MIT OR Apache-2.0"
+homepage = "https://github.com/honsunrise/nsh-llm"
+repository = "https://github.com/honsunrise/nsh-llm"
+
+[features]
+default = []
+metal = [
+  "whisper-rs/metal",
+  "whisper-rs/raw-api",
+  "nsh-llm-common/whisper-metal",
+]
+vulkan = [
+  "whisper-rs/vulkan",
+  "whisper-rs/raw-api",
+  "nsh-llm-common/whisper-vulkan",
+]
+cuda = ["whisper-rs/cuda"]
+openblas = ["whisper-rs/openblas"]
+nsh = ["nsh-llm-common/nsh"]
+
+[dependencies]
+hound = "3.5.1"
+nsh-llm-common = { path = "../common", default-features = false, features = [
+  "whisper",
+] }
+rubato = "5.2.0"
+symphonia = { version = "0.6.1", default-features = false, features = [
+  "wav",
+  "flac",
+  "ogg",
+  "vorbis",
+  "pcm",
+  "opt-simd",
+] }
+whisper-rs = { version = "0.16.0", default-features = false, features = [
+  "raw-api",
+] }
+
+[build-dependencies]
+cc = "1.16.0"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "deny"
+private_interfaces = "deny"
+unreachable_pub = "deny"
+missing_docs = "warn"

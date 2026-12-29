@@ -1,0 +1,7 @@
+target/
+/.devenv
+/.devenv.flake.nix
+.nsh/
+*.nshpkg
+result
+.DS_Store

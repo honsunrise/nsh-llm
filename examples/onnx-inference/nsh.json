@@ -1,0 +1,18 @@
+{
+  "name": "nsh-llm-onnx-example",
+  "id": "dev.nsh.llm.example.onnx",
+  "version": "1.0.0",
+  "build": 1,
+  "capabilities": {
+    "windows": true,
+    "picker": true,
+    "fs": {
+      "read": ["${pluginDir}/models", "${dataDir}/models"]
+    }
+  },
+  "dependencies": {
+    "nsh-llm": {
+      "path": "../.."
+    }
+  }
+}

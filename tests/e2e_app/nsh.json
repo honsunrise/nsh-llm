@@ -1,0 +1,10 @@
+{
+  "name": "nsh-llm-e2e",
+  "id": "dev.nsh.llm.e2e",
+  "capabilities": {
+    "windows": true,
+    "fs": {
+      "read": ["${pluginDir}/sandbox"]
+    }
+  }
+}

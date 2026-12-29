@@ -1,0 +1,35 @@
+[package]
+name = "nsh-llm-common"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+description = "Shared contracts, execution provider resolution, offline validation, capability probing, and error types for nsh-llm"
+license = "MIT OR Apache-2.0"
+homepage = "https://github.com/honsunrise/nsh-llm"
+repository = "https://github.com/honsunrise/nsh-llm"
+
+[features]
+default = ["onnx", "whisper"]
+nsh = ["dep:nsh-core"]
+onnx = []
+whisper = []
+onnx-coreml = ["onnx"]
+onnx-directml = ["onnx"]
+onnx-nnapi = ["onnx"]
+whisper-metal = ["whisper"]
+whisper-vulkan = ["whisper"]
+
+[dependencies]
+nsh-core = { version = "0.11.1", optional = true, default-features = false }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "forbid"
+private_interfaces = "deny"
+unreachable_pub = "deny"
+missing_docs = "warn"

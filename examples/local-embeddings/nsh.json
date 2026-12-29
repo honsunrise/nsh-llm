@@ -1,0 +1,17 @@
+{
+  "name": "nsh-llm-embeddings-example",
+  "id": "dev.nsh.llm.example.embeddings",
+  "version": "1.0.0",
+  "build": 1,
+  "capabilities": {
+    "windows": true,
+    "fs": {
+      "read": ["${pluginDir}/models", "${dataDir}/models"]
+    }
+  },
+  "dependencies": {
+    "nsh-llm": {
+      "path": "../.."
+    }
+  }
+}

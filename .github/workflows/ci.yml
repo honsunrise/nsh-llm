@@ -1,0 +1,144 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: always
+  GGML_NATIVE: "OFF"
+  ORT_VERSION: "1.27.1"
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install nightly rustfmt
+        run: |
+          rustup toolchain install nightly-2026-12-26 --profile minimal --component rustfmt
+          echo "RUSTFMT=$(rustup which --toolchain nightly-2026-12-26 rustfmt)" >> "$GITHUB_ENV"
+
+      - uses: taiki-e/install-action@taplo
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake libclang-dev pkg-config libvulkan-dev
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: portable-ggml-v1
+
+      - name: Check formatting
+        run: |
+          taplo format --check
+          cargo fmt --all -- --check
+
+      - name: Check C++ Vulkan preflight probe
+        run: |
+          c++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only crates/whisper/csrc/vk_probe.cpp
+          c++ -std=c++17 -Wall -Wextra -Werror -DGGML_VULKAN_VALIDATE -fsyntax-only crates/whisper/csrc/vk_probe.cpp
+
+      - name: Check docs and feature gates
+        run: |
+          cargo doc --locked --workspace --no-deps
+          cargo check --locked -p nsh-onnx --features nsh,coreml,directml,nnapi
+          cargo check --locked -p nsh-llm --no-default-features --features onnx,coreml,directml,nnapi
+
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: portable-ggml-v1
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake libclang-dev pkg-config
+
+      - name: Setup ONNX Runtime (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="onnxruntime-linux-x64-${ORT_VERSION}.tgz"
+          curl -fsSL "https://github.com/microsoft/onnxruntime/releases/download/v${ORT_VERSION}/${archive}" -o "${RUNNER_TEMP}/${archive}"
+          tar -xzf "${RUNNER_TEMP}/${archive}" -C "${RUNNER_TEMP}"
+          echo "ORT_DYLIB_PATH=${RUNNER_TEMP}/onnxruntime-linux-x64-${ORT_VERSION}/lib/libonnxruntime.so" >> "$GITHUB_ENV"
+
+      - name: Setup ONNX Runtime (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="onnxruntime-osx-arm64-${ORT_VERSION}.tgz"
+          curl -fsSL "https://github.com/microsoft/onnxruntime/releases/download/v${ORT_VERSION}/${archive}" -o "${RUNNER_TEMP}/${archive}"
+          tar -xzf "${RUNNER_TEMP}/${archive}" -C "${RUNNER_TEMP}"
+          echo "ORT_DYLIB_PATH=${RUNNER_TEMP}/onnxruntime-osx-arm64-${ORT_VERSION}/lib/libonnxruntime.dylib" >> "$GITHUB_ENV"
+
+      - name: Setup ONNX Runtime and LLVM (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $archive = "onnxruntime-win-x64-$env:ORT_VERSION.zip"
+          $zipPath = Join-Path $env:RUNNER_TEMP $archive
+          Invoke-WebRequest -Uri "https://github.com/microsoft/onnxruntime/releases/download/v$env:ORT_VERSION/$archive" -OutFile $zipPath
+          Expand-Archive -Path $zipPath -DestinationPath $env:RUNNER_TEMP -Force
+          $dll = Join-Path $env:RUNNER_TEMP "onnxruntime-win-x64-$env:ORT_VERSION\lib\onnxruntime.dll"
+          if (-not (Test-Path $dll)) { throw "Missing $dll" }
+          "ORT_DYLIB_PATH=$dll" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          if (-not $env:LIBCLANG_PATH -and (Test-Path "C:\Program Files\LLVM\bin")) {
+            "LIBCLANG_PATH=C:\Program Files\LLVM\bin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          }
+
+      - name: Run Clippy
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+
+      - name: Run workspace tests
+        run: cargo test --locked --workspace
+
+      - name: Run feature matrix tests
+        run: |
+          cargo test --locked -p nsh-llm-common --no-default-features
+          cargo test --locked -p nsh-llm-common --no-default-features --features onnx
+          cargo test --locked -p nsh-llm-common --no-default-features --features whisper
+          cargo test --locked -p nsh-llm --no-default-features --test feature_capabilities
+          cargo test --locked -p nsh-llm --no-default-features --features onnx --test feature_capabilities
+          cargo test --locked -p nsh-llm --no-default-features --features whisper --test feature_capabilities
+          cargo test --locked -p nsh-llm --no-default-features --features nsh-llm-common/whisper-vulkan,nsh-llm-common/onnx-coreml --test feature_capabilities
+
+      - name: Check Apple hardware features (macOS)
+        if: runner.os == 'macOS'
+        run: cargo clippy --locked -p nsh-llm --features metal,coreml --all-targets -- -D warnings
+
+      - name: Check DirectML hardware feature (Windows)
+        if: runner.os == 'Windows'
+        run: cargo clippy --locked -p nsh-llm --features directml --all-targets -- -D warnings

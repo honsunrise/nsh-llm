@@ -1,0 +1,62 @@
+[workspace]
+members = [".", "crates/common", "crates/onnx", "crates/whisper"]
+resolver = "3"
+
+[package]
+name = "nsh-llm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+description = "Offline, privacy-preserving on-device AI inference (ONNX Runtime, local embeddings, and Whisper) for Rust and Native Shell"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+homepage = "https://github.com/honsunrise/nsh-llm"
+repository = "https://github.com/honsunrise/nsh-llm"
+keywords = ["nsh", "nshm", "onnx", "whisper", "embeddings"]
+categories = ["multimedia::audio", "science"]
+exclude = [
+  ".clippy.toml",
+  ".github/*",
+  ".rustfmt.toml",
+  ".taplo.toml",
+  "devenv.lock",
+  "devenv.nix",
+  "devenv.yaml",
+  "rust-toolchain.toml",
+]
+
+[features]
+default = ["onnx", "whisper"]
+onnx = ["dep:half", "dep:nsh-onnx", "nsh-onnx/nsh"]
+whisper = ["dep:nsh-whisper", "nsh-whisper/nsh"]
+metal = ["nsh-whisper?/metal"]
+coreml = ["nsh-onnx?/coreml"]
+directml = ["nsh-onnx?/directml"]
+nnapi = ["nsh-onnx?/nnapi"]
+vulkan = ["nsh-whisper?/vulkan"]
+
+[dependencies]
+half = { version = "2.7", optional = true }
+nsh-core = { version = "0.11.1", default-features = false }
+nsh-llm-common = { path = "crates/common", default-features = false, features = [
+  "nsh",
+] }
+nsh-onnx = { path = "crates/onnx", optional = true }
+nsh-whisper = { path = "crates/whisper", optional = true }
+tokio = { version = "1", features = ["sync", "rt"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+hound = "3.5.1"
+nsh-core = { version = "0.11.1", features = ["declarations"] }
+nsh-testing = { version = "0.11.1", features = ["bundle"] }
+prost = "0.14"
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "deny"
+private_interfaces = "deny"
+unreachable_pub = "deny"
+missing_docs = "warn"

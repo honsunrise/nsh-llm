@@ -5,8 +5,11 @@ edition = "2024"
 rust-version = "1.97"
 description = "Shared contracts, execution provider resolution, offline validation, capability probing, and error types for nsh-llm"
 license = "MIT OR Apache-2.0"
+readme = "../../README.md"
 homepage = "https://github.com/honsunrise/nsh-llm"
 repository = "https://github.com/honsunrise/nsh-llm"
+keywords = ["nsh", "nshm", "llm", "onnx", "whisper"]
+categories = ["multimedia::audio", "science"]
 
 [features]
 default = ["onnx", "whisper"]

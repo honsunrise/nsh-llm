@@ -38,11 +38,11 @@ vulkan = ["nsh-whisper?/vulkan"]
 [dependencies]
 half = { version = "2.7", optional = true }
 nsh-core = { version = "0.11.1", default-features = false }
-nsh-llm-common = { path = "crates/common", default-features = false, features = [
+nsh-llm-common = { version = "=0.1.0", path = "crates/common", default-features = false, features = [
   "nsh",
 ] }
-nsh-onnx = { path = "crates/onnx", optional = true }
-nsh-whisper = { path = "crates/whisper", optional = true }
+nsh-onnx = { version = "=0.1.0", path = "crates/onnx", optional = true }
+nsh-whisper = { version = "=0.1.0", path = "crates/whisper", optional = true }
 tokio = { version = "1", features = ["sync", "rt"] }
 
 [target.'cfg(unix)'.dependencies]

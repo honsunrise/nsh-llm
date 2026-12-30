@@ -5,8 +5,11 @@ edition = "2024"
 rust-version = "1.97"
 description = "Offline speech transcription via whisper-rs and pure-Rust audio decoding/resampling for nsh-llm"
 license = "MIT OR Apache-2.0"
+readme = "../../README.md"
 homepage = "https://github.com/honsunrise/nsh-llm"
 repository = "https://github.com/honsunrise/nsh-llm"
+keywords = ["nsh", "nshm", "whisper", "speech-to-text", "audio"]
+categories = ["multimedia::audio"]
 
 [features]
 default = []
@@ -26,7 +29,7 @@ nsh = ["nsh-llm-common/nsh"]
 
 [dependencies]
 hound = "3.5.1"
-nsh-llm-common = { path = "../common", default-features = false, features = [
+nsh-llm-common = { version = "=0.1.0", path = "../common", default-features = false, features = [
   "whisper",
 ] }
 rubato = "5.2.0"

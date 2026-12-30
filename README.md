@@ -1,6 +1,6 @@
 # nsh-llm
 
-Offline, privacy-preserving on-device AI inference for Rust and [Native Shell (NSH)](https://nsh.dev) (`0.11.1`) desktop and mobile applications.
+Offline, privacy-preserving on-device AI inference for Rust and [Native Shell (NSH)](https://nsh.dev) (`0.12.0`) desktop and mobile applications.
 
 `nsh-llm` packages three workspace crates and the `"nsh-llm"` native NSH module (`nshm`):
 
@@ -36,7 +36,7 @@ Declare `fs.read` capabilities in `nsh.json` when loading models or audio from l
 
 ```json
 {
-  "nsh": ">=0.11.1, <0.12",
+  "nsh": ">=0.12.0, <0.12",
   "capabilities": {
     "fs": {
       "read": ["${dataDir}/models"]
@@ -105,7 +105,7 @@ whisper.dispose();
 
 ## Examples
 
-Complete, standalone Native Shell (`0.11.1`) TSX example applications live under [`examples/`](examples/README.md):
+Complete, standalone Native Shell (`0.12.0`) TSX example applications live under [`examples/`](examples/README.md):
 
 - [`examples/onnx-inference`](examples/onnx-inference): Offline ONNX tensor inference with sandboxed `loadFile`, `Picker.pickFiles` + `loadBytes`, metadata inspection, and mixed `data`/`bytes` inputs.
 - [`examples/local-embeddings`](examples/local-embeddings): Offline semantic search indexing local notes with batched `EmbeddingSession.embed`, single-query `embedOne`, and `LlmRuntime.cosineSimilarity`.
@@ -145,7 +145,7 @@ Type/schema mismatches caught by the NSH JS binding decoder before entering `"ns
 
 ## Development
 
-This repository uses [devenv](https://devenv.sh/) (native 2.x workflow) with pinned Rust (`1.99.1`, MSRV `1.97`), nightly `rustfmt`, `taplo`, Native Shell CLI (`nsh 0.11.1`) via [`honsunrise/nsh-nix`](https://github.com/honsunrise/nsh-nix), `cmake`, `libclang`, and `onnxruntime`.
+This repository uses [devenv](https://devenv.sh/) (native 2.x workflow) with pinned Rust (`1.99.1`, MSRV `1.97`), nightly `rustfmt`, `taplo`, Native Shell CLI (`nsh 0.12.0`) via [`honsunrise/nsh-nix`](https://github.com/honsunrise/nsh-nix), `cmake`, `libclang`, and `onnxruntime`.
 
 ```sh
 # Enter interactive development shell

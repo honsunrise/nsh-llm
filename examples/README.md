@@ -1,6 +1,6 @@
 # nsh-llm Examples
 
-Standalone [Native Shell (NSH)](https://nsh.dev) (`0.11.1`) TSX applications demonstrating offline, privacy-preserving on-device AI inference with `nsh-llm`.
+Standalone [Native Shell (NSH)](https://nsh.dev) (`0.12.0`) TSX applications demonstrating offline, privacy-preserving on-device AI inference with `nsh-llm`.
 
 | Example | APIs Demonstrated | Capabilities |
 | --- | --- | --- |

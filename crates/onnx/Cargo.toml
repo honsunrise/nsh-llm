@@ -1,12 +1,11 @@
 [package]
 name = "nsh-onnx"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
-rust-version = "1.97"
+rust-version = "1.101"
 description = "Offline ONNX Runtime session and local text embedding pipeline for nsh-llm"
 license = "MIT OR Apache-2.0"
 readme = "../../README.md"
-homepage = "https://github.com/honsunrise/nsh-llm"
 repository = "https://github.com/honsunrise/nsh-llm"
 keywords = ["nsh", "nshm", "onnx", "embeddings", "inference"]
 categories = ["science"]
@@ -25,8 +24,8 @@ nsh = ["nsh-llm-common/nsh", "dep:nsh-core"]
 [dependencies]
 half = "2.7"
 ndarray = "0.17"
-nsh-core = { version = "0.11.1", optional = true, default-features = false }
-nsh-llm-common = { version = "=0.1.0", path = "../common", default-features = false, features = [
+nsh-core = { version = "0.12.0", optional = true, default-features = false }
+nsh-llm-common = { version = "=0.1.1", path = "../common", default-features = false, features = [
   "onnx",
 ] }
 ort = { version = "2.0.0-rc.15", default-features = false, features = [
